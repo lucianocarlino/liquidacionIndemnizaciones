@@ -1,62 +1,89 @@
-"use client"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+// ...existing code...
+"use client";
+import React, { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 interface FilterFormProps {
   onValuesChange: (values: {
-    startDate: string
-    endDate: string
-    minValue: number
-    maxValue: number
-    category: string
-    status: string
-    priority: string
-  }) => void
-  onCalculate: () => void
+    startDate: string;
+    endDate: string;
+    minValue: number;
+    maxValue: number;
+    causa: string;
+    preaviso: string;
+    prueba: string;
+  }) => void;
+  onCalculate: () => void;
 }
 
 export function FilterForm({ onValuesChange, onCalculate }: FilterFormProps) {
-  const handleChange = (field: string, value: string | number) => {
-    const currentForm = {
-      startDate: (document.getElementById("start-date") as HTMLInputElement)?.value || "",
-      endDate: (document.getElementById("end-date") as HTMLInputElement)?.value || "",
-      minValue: Number((document.getElementById("min-value") as HTMLInputElement)?.value) || 0,
-      maxValue: Number((document.getElementById("max-value") as HTMLInputElement)?.value) || 0,
-      category: "",
-      status: "",
-      priority: "",
-    }
-    onValuesChange({ ...currentForm, [field]: value })
-  }
+  const [form, setForm] = useState({
+    startDate: "",
+    endDate: "",
+    minValue: 0,
+    maxValue: 0,
+    causa: "",
+    preaviso: "",
+    prueba: "",
+  });
+
+  useEffect(() => {
+    onValuesChange(form);
+  }, [form, onValuesChange]);
+
+  const handleChange = (field: keyof typeof form, value: string | number) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]:
+        field === "minValue" || field === "maxValue"
+          ? Number(value) || 0
+          : String(value),
+    }));
+  };
 
   return (
-    <Card className="p-6 bg-card border-border">
-      <h2 className="text-2xl font-medium mb-6 text-foreground">Filters</h2>
+    <Card className="p-6 bg-white min-h-screen border-border">
+      <h2 className="text-2xl font-medium mb-6 text-foreground">Datos</h2>
 
       <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
         {/* Date Inputs */}
         <div className="space-y-2">
-          <Label htmlFor="start-date" className="text-sm font-medium text-foreground">
-            Start Date
+          <Label
+            htmlFor="start-date"
+            className="text-sm font-medium text-foreground"
+          >
+            Fecha ingreso
           </Label>
           <Input
             id="start-date"
             type="date"
+            value={form.startDate}
             className="bg-background border-border text-foreground"
             onChange={(e) => handleChange("startDate", e.target.value)}
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="end-date" className="text-sm font-medium text-foreground">
-            End Date
+          <Label
+            htmlFor="end-date"
+            className="text-sm font-medium text-foreground"
+          >
+            Fecha Despido
           </Label>
           <Input
             id="end-date"
             type="date"
+            value={form.endDate}
             className="bg-background border-border text-foreground"
             onChange={(e) => handleChange("endDate", e.target.value)}
           />
@@ -64,26 +91,34 @@ export function FilterForm({ onValuesChange, onCalculate }: FilterFormProps) {
 
         {/* Number Inputs */}
         <div className="space-y-2">
-          <Label htmlFor="min-value" className="text-sm font-medium text-foreground">
-            Minimum Value
+          <Label
+            htmlFor="min-value"
+            className="text-sm font-medium text-foreground"
+          >
+            Remuneracion
           </Label>
           <Input
             id="min-value"
             type="number"
             placeholder="0"
+            value={form.minValue}
             className="bg-background border-border text-foreground"
             onChange={(e) => handleChange("minValue", Number(e.target.value))}
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="max-value" className="text-sm font-medium text-foreground">
-            Maximum Value
+          <Label
+            htmlFor="max-value"
+            className="text-sm font-medium text-foreground"
+          >
+            Remuneracion Maxima (Convenio x 3)
           </Label>
           <Input
             id="max-value"
             type="number"
             placeholder="100"
+            value={form.maxValue}
             className="bg-background border-border text-foreground"
             onChange={(e) => handleChange("maxValue", Number(e.target.value))}
           />
@@ -91,52 +126,73 @@ export function FilterForm({ onValuesChange, onCalculate }: FilterFormProps) {
 
         {/* Select Inputs */}
         <div className="space-y-2">
-          <Label htmlFor="category" className="text-sm font-medium text-foreground">
-            Category
+          <Label
+            htmlFor="causa"
+            className="text-sm font-medium text-foreground"
+          >
+            El despido fue
           </Label>
-          <Select onValueChange={(value) => handleChange("category", value)}>
-            <SelectTrigger id="category" className="bg-background border-border text-foreground">
-              <SelectValue placeholder="Select category" />
+          <Select
+            value={form.causa}
+            onValueChange={(value) => handleChange("causa", value)}
+          >
+            <SelectTrigger
+              id="causa"
+              className="bg-background border-border text-foreground"
+            >
+              <SelectValue placeholder="Con causa o sin causa" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="design">Design</SelectItem>
-              <SelectItem value="development">Development</SelectItem>
-              <SelectItem value="marketing">Marketing</SelectItem>
-              <SelectItem value="business">Business</SelectItem>
+              <SelectItem value="Con causa">Con causa</SelectItem>
+              <SelectItem value="Sin causa">Sin causa</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="status" className="text-sm font-medium text-foreground">
-            Status
+          <Label
+            htmlFor="preaviso"
+            className="text-sm font-medium text-foreground"
+          >
+            Se dió pre aviso?
           </Label>
-          <Select onValueChange={(value) => handleChange("status", value)}>
-            <SelectTrigger id="status" className="bg-background border-border text-foreground">
-              <SelectValue placeholder="Select status" />
+          <Select
+            value={form.preaviso}
+            onValueChange={(value) => handleChange("preaviso", value)}
+          >
+            <SelectTrigger
+              id="preaviso"
+              className="bg-background border-border text-foreground"
+            >
+              <SelectValue placeholder="Si / No" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="archived">Archived</SelectItem>
+              <SelectItem value="Si">Si</SelectItem>
+              <SelectItem value="No">No</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="priority" className="text-sm font-medium text-foreground">
-            Priority
+          <Label
+            htmlFor="prueba"
+            className="text-sm font-medium text-foreground"
+          >
+            El trabajador estaba en periodo de prueba?
           </Label>
-          <Select onValueChange={(value) => handleChange("priority", value)}>
-            <SelectTrigger id="priority" className="bg-background border-border text-foreground">
-              <SelectValue placeholder="Select priority" />
+          <Select
+            value={form.prueba}
+            onValueChange={(value) => handleChange("prueba", value)}
+          >
+            <SelectTrigger
+              id="prueba"
+              className="bg-background border-border text-foreground"
+            >
+              <SelectValue placeholder="Si / No" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="low">Low</SelectItem>
-              <SelectItem value="medium">Medium</SelectItem>
-              <SelectItem value="high">High</SelectItem>
-              <SelectItem value="urgent">Urgent</SelectItem>
+              <SelectItem value="Si">Si</SelectItem>
+              <SelectItem value="No">No</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -150,5 +206,5 @@ export function FilterForm({ onValuesChange, onCalculate }: FilterFormProps) {
         </Button>
       </form>
     </Card>
-  )
+  );
 }

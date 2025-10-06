@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { FilterForm } from "@/components/filter-form"
-import { CalculationResults } from "@/components/calculation-results"
+import { useState } from "react";
+import { FilterForm } from "@/components/filter-form";
+import { CalculationResults } from "@/components/calculation-results";
 
 export default function Home() {
   const [formValues, setFormValues] = useState({
@@ -13,21 +13,24 @@ export default function Home() {
     category: "",
     status: "",
     priority: "",
-  })
-  const [showResults, setShowResults] = useState(false)
+  });
+  const [showResults, setShowResults] = useState(false);
 
   const handleCalculate = () => {
-    setShowResults(true)
-  }
+    setShowResults(true);
+  };
 
   return (
-    <main className="min-h-screen p-6 md:p-12">
+    <main className="min-h-screen p-6 md:p-12 bg-[#ffeef3]">
       <div className="mx-auto max-w-xl">
         <div className="space-y-6">
-          <FilterForm onValuesChange={setFormValues} onCalculate={handleCalculate} />
+          <FilterForm
+            onValuesChange={setFormValues}
+            onCalculate={handleCalculate}
+          />
           <CalculationResults values={formValues} showResults={showResults} />
         </div>
       </div>
     </main>
-  )
+  );
 }
