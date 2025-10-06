@@ -10,9 +10,9 @@ export default function Home() {
     endDate: "",
     minValue: 0,
     maxValue: 0,
-    category: "",
-    status: "",
-    priority: "",
+    causa: "",
+    preaviso: "",
+    prueba: "",
   });
   const [showResults, setShowResults] = useState(false);
 
